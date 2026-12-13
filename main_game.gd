@@ -40,6 +40,7 @@ const CHAR_DEFS: Array[Dictionary] = [
 const TEX_CPU_POOP := "res://cpu_poop_bubble.png"
 const TEX_CPU_COMBRO := "res://cpu_combro_bubble.png"
 const TEX_CPU_MIGORENG := "res://cpu_migoreng_bubble.png"
+const TEX_BUBBLE_PROJECTILE := "res://bubble_projectile.png"
 # jenjang CPU: menang melawan satu CPU membuka level berikutnya.
 # Arah hadap di art sheet bubble: standby Poop & Mi Goreng sudah ke kiri, standby
 # Combro ke kanan; pose menyerang ketiganya ke kanan; hurt/win hadap depan;
@@ -147,6 +148,7 @@ var _c_frames: Array[Texture2D] = []
 var _c_frame_offsets: Array[float] = []
 var _c_frame_scales: Array[float] = []
 var _c_flips: Array[int] = [] # pose CPU yang di-flip horizontal (lihat CPU_DEFS)
+var _bubble_frames: Array[Texture2D] = [] # proyektil gelembung: terbang, menabrak, retak, splash, sparkle
 var _c_pose := C_FRAME_STANDBY
 # semua level CPU; _c_frames/_c_frame_offsets/_c_frame_scales menunjuk level aktif
 var _cpu_levels: Array = []
@@ -350,6 +352,7 @@ func _build_world() -> void:
 	_c_body = c.body
 	_c_sprite = c.sprite
 	_build_all_cpu_levels()
+	_build_bubble_projectile()
 
 	_fx_world = Node2D.new()
 	_fx_world.name = "FX"
@@ -421,6 +424,31 @@ func _reset_fighters() -> void:
 	_c_busy = false
 
 
+# Batas bawah ring gelembung pada frame kena hit: turun dari dasar badan melewati
+# sisi ring sampai celah transparan panjang (stray FX di dasar crop diabaikan),
+# karena tinggi crop bisa menggembung oleh FX di tepi sheet.
+func _bubble_bottom(img: Image, from_y: int) -> int:
+	if img == null:
+		return from_y
+	var last := from_y
+	var gap := 0
+	var y := from_y
+	while y < img.get_height():
+		var cnt := 0
+		for x in range(0, img.get_width(), 2):
+			if img.get_pixel(x, y).a > 0.04:
+				cnt += 1
+		if cnt > 2:
+			last = y
+			gap = 0
+		else:
+			gap += 1
+			if gap >= 15:
+				break
+		y += 1
+	return last + 1
+
+
 func _build_all_characters() -> void:
 	# Memotong semua sheet karakter. Skala satu per karakter dari tinggi badan pose
 	# standby (komponen terbesar, bukan tinggi crop) agar semua karakter tampil
@@ -448,7 +476,7 @@ func _build_all_characters() -> void:
 				var crop_h := float(frames[i].get_height())
 				var char_bottom := float(bboxes[i].position.y + bboxes[i].size.y)
 				if i == P_FRAME_HURT:
-					char_bottom = crop_h # dasar gelembung menyentuh tanah; badan melayang di dalamnya
+					char_bottom = float(_bubble_bottom(frames[i].get_image(), int(char_bottom))) # dasar ring gelembung di tanah
 				var off := -(char_bottom - crop_h * 0.5) * scale
 				if i == P_FRAME_WIN:
 					off -= 12.0 # pose menang sedang melonjak: kaki terangkat dari tanah
@@ -572,7 +600,7 @@ func _build_all_cpu_levels() -> void:
 				var crop_h := float(frames[i].get_height())
 				var char_bottom := float(bboxes[i].position.y + bboxes[i].size.y)
 				if i == C_FRAME_HURT:
-					char_bottom = crop_h # dasar gelembung menyentuh tanah; badan melayang di dalamnya
+					char_bottom = float(_bubble_bottom(frames[i].get_image(), int(char_bottom))) # dasar ring gelembung di tanah
 				var off := -(char_bottom - crop_h * 0.5) * sc
 				if i == C_FRAME_WIN:
 					off -= 12.0 # pose menang sedang melonjak: kaki terangkat dari tanah
@@ -1992,6 +2020,19 @@ func _reveal_answers(chosen: Button, is_correct: bool) -> void:
 			_apply_button_style(b, Color(0.2, 0.32, 0.55), Color(0.55, 0.6, 0.7))
 
 
+func _build_bubble_projectile() -> void:
+	_bubble_frames = _slice_sheet(TEX_BUBBLE_PROJECTILE, 5, 28, false)
+
+
+func _set_proj_frame(proj: Sprite2D, idx: int, pos: Vector2, target_h: float) -> void:
+	if idx < 0 or idx >= _bubble_frames.size():
+		return
+	proj.texture = _bubble_frames[idx]
+	var s := target_h / maxf(proj.texture.get_height(), 1.0)
+	proj.scale = Vector2(s, s)
+	proj.position = pos
+
+
 func _play_attack(attacker_is_player: bool, damage: int, critical: bool) -> void:
 	var token := _match_token
 	_state = GameState.ATTACK
@@ -2016,21 +2057,59 @@ func _play_attack(attacker_is_player: bool, damage: int, critical: bool) -> void
 	else:
 		_set_cpu_pose(C_FRAME_ATTACK)
 	_spawn_dust(atk_root.position + Vector2(-dir * 40.0, 4))
-	# dash menuju lawan sambil condong & meregang
-	var dash := create_tween()
-	dash.set_parallel(true)
-	dash.tween_property(atk_root, "position:x", atk_home.x + dir * ATTACK_TRAVEL, 0.2) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	dash.tween_property(atk_body, "rotation", dir * 0.18, 0.2)
-	dash.tween_property(atk_body, "scale", Vector2(1.18, 0.96) if not critical else Vector2(1.26, 0.94), 0.2)
-	await dash.finished
+	# --- menembak: petarung TIDAK maju seperti memukul. Ia tetap di tempat dengan
+	# recoil kecil, lalu gelembung meluncur dari ujung pistol ke lawan dan pecah ---
+	var fmul := 1.35 if critical else 1.0
+	var gun_pos := atk_home + Vector2(dir * 84.0, -140.0)
+	var hit_pos := def_home + Vector2(-dir * 6.0, -118.0)
+	var recoil := create_tween()
+	recoil.set_parallel(true)
+	recoil.tween_property(atk_body, "rotation", dir * 0.16, 0.12)
+	recoil.tween_property(atk_body, "scale", Vector2(1.10, 0.97) if not critical else Vector2(1.16, 0.95), 0.12)
+	recoil.chain().tween_property(atk_body, "rotation", atk_base, 0.55)
+	recoil.parallel().tween_property(atk_body, "scale", Vector2.ONE, 0.55)
+	if _bubble_frames.size() > 4:
+		var muzzle := Sprite2D.new()
+		muzzle.texture = _bubble_frames[4]
+		muzzle.flip_h = dir < 0.0
+		var ms := 46.0 / maxf(muzzle.texture.get_height(), 1.0)
+		muzzle.scale = Vector2(ms, ms)
+		muzzle.position = gun_pos
+		muzzle.z_index = 6
+		_world.add_child(muzzle)
+		var mfade := create_tween()
+		mfade.tween_property(muzzle, "modulate:a", 0.0, 0.16)
+		mfade.tween_callback(muzzle.queue_free)
+	var proj := Sprite2D.new()
+	proj.texture = _bubble_frames[0]
+	proj.flip_h = dir < 0.0 # art gelembung terbang menuju kanan; tembakan CPU ke kiri
+	var psc := 74.0 * fmul / maxf(proj.texture.get_height(), 1.0)
+	proj.scale = Vector2(psc, psc)
+	proj.position = gun_pos
+	proj.z_index = 6
+	_world.add_child(proj)
+	var fly := create_tween()
+	fly.tween_property(proj, "position", hit_pos, 0.36 if not critical else 0.28) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await fly.finished
 	if token != _match_token:
+		proj.queue_free()
+		return
+	# frame 1: gelembung menabrak badan lawan; penembak kembali ke pose standby
+	_set_proj_frame(proj, 1, hit_pos, 78.0 * fmul)
+	if attacker_is_player:
+		_set_player_pose(P_FRAME_STANDBY)
+	else:
+		_set_cpu_pose(C_FRAME_STANDBY)
+	await _wait(0.08)
+	if token != _match_token:
+		proj.queue_free()
 		return
 
 	# --- momen kena!
 	_play_sfx(_sfx_punch)
 	_shake(0.22, 7.0 if not critical else 11.0)
-	var hit_pos := def_root.position + Vector2(-dir * 48.0, -FIGHTER_HEIGHT * 0.62)
+	# hit_pos sudah ditentukan di blok menembak: titik dada lawan tempat gelembung pecah
 	_spawn_starburst(hit_pos, critical)
 	_spawn_damage_text(def_root.position + Vector2(-dir * 30.0, -FIGHTER_HEIGHT - 6.0), damage, critical, attacker_is_player)
 	if attacker_is_player:
@@ -2063,14 +2142,23 @@ func _play_attack(attacker_is_player: bool, damage: int, critical: bool) -> void
 	react.chain().tween_property(def_body, "rotation", def_base, 0.45)
 	react.parallel().tween_property(def_sprite, "modulate", COL_WHITE, 0.4)
 
-	# attacker kembali ke posisi awal
-	var back := create_tween()
-	back.set_parallel(true)
-	back.tween_property(atk_root, "position:x", atk_home.x, 0.38) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-	back.tween_property(atk_body, "rotation", atk_base, 0.38)
-	back.tween_property(atk_body, "scale", Vector2.ONE, 0.38)
-	await _await_tween(back)
+	# frame 2-4: gelembung retak -> splash -> sparkle memudar (sambil lawan terpental)
+	_set_proj_frame(proj, 2, hit_pos, 96.0 * fmul)
+	await _wait(0.1)
+	if token != _match_token:
+		proj.queue_free()
+		return
+	_set_proj_frame(proj, 3, hit_pos, 124.0 * fmul)
+	await _wait(0.13)
+	if token != _match_token:
+		proj.queue_free()
+		return
+	_set_proj_frame(proj, 4, hit_pos, 104.0 * fmul)
+	var fade := create_tween()
+	fade.tween_property(proj, "modulate:a", 0.0, 0.22)
+	await _await_tween(fade)
+	proj.queue_free()
+	await _await_tween(recoil)
 	await _await_tween(knock)
 	await _await_tween(react)
 	if token != _match_token:
@@ -2504,7 +2592,8 @@ func _run_autotest() -> void:
 		_apply_cpu_level(lv)
 		print("[AUTOTEST] boss level=", lv + 1, " nama=", String((_cpu_levels[lv] as Dictionary).name),
 			" frames=", _c_frames.size(), " scale0=", _c_frame_scales[0], " frame0=", _c_frames[0].get_size(),
-			" label=", _cpu_name_label.text, " flips=", _c_flips)
+			" label=", _cpu_name_label.text, " flips=", _c_flips,
+			" hurt=", _c_frames[2].get_size(), " off2=", _c_frame_offsets[2], " sc2=", _c_frame_scales[2])
 		if want_shot:
 			await _wait(0.35)
 			_save_shot("shot_boss%d.png" % (lv + 1))
@@ -2538,6 +2627,22 @@ func _run_autotest() -> void:
 			await _wait(0.3)
 			_save_shot("shot_char%d_ko.png" % ci)
 	_apply_character(2)
+
+	# cek proyektil gelembung meluncur di udara (kedua arah tembak)
+	if want_shot:
+		# _play_attack() bertipe void: jalankan tanpa await, tunggu selesai via state
+		_menu_panel.visible = false # panel menu menutupi proyektil di tengah layar
+		_play_attack(true, 1, false)
+		await _wait(0.18)
+		_save_shot("shot_fly.png")
+		await _wait_until(func() -> bool: return _state == GameState.QUESTION, 5.0)
+		_play_attack(false, 1, false)
+		await _wait(0.18)
+		_save_shot("shot_fly_cpu.png")
+		await _wait_until(func() -> bool: return _state == GameState.QUESTION, 5.0)
+		_menu_panel.visible = true
+		_apply_character(2)
+		_apply_cpu_level(1)
 
 	_start_match()
 	if want_shot:
