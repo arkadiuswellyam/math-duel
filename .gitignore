@@ -15,5 +15,6 @@ export/
 
 # Screenshots from autotest
 shot_*.png
+shot_*.png.import
 
 .DS_Store
