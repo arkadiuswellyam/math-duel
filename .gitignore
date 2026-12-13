@@ -1,0 +1,19 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Build outputs & exports
+*.apk
+*.apk.idsig
+*.ipa
+*.pck
+*.xcframework/
+*.xcodeproj/
+MathDuel-iOS*/
+build/
+export/
+
+# Screenshots from autotest
+shot_*.png
+
+.DS_Store

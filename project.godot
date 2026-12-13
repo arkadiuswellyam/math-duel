@@ -1,0 +1,37 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="MathDuel"
+run/main_scene="uid://by6xb1kc5qxax"
+config/features=PackedStringArray("4.7", "Mobile")
+boot_splash/bg_color=Color(0.34, 0.71, 0.93, 1)
+boot_splash/image="res://splash_tk.png"
+config/icon="res://icon_tk.png"
+boot_splash/minimum_display_time=1.0
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep_height"
+window/handheld/orientation="landscape"
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+rendering_device/driver.windows="d3d12"
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
