@@ -15,31 +15,40 @@ const SPEC_HEIGHT := 126.0 # lebih kecil dari petarung (218): kesan agak jauh, t
 const SPEC_WAIT := 0 # pose menunggu (clipboard)
 const SPEC_SHOCK := 1 # pose kaget: pemain keserang
 const SPEC_HAPPY := 2 # pose senang melonjak: pemain berhasil nyerang
-const TEX_PLAYER_SHEET := "res://player_sheet.png"
+const TEX_PLAYER_CHERIS := "res://player_cheris_bubble.png"
+const TEX_PLAYER_TIAN := "res://player_tian_bubble.png"
+const TEX_PLAYER_ARUNA := "res://player_aruna_bubble.png"
+const TEX_PLAYER_MIKA := "res://player_mika_bubble.png"
 const P_FRAME_STANDBY := 0
 const P_FRAME_ATTACK := 1
 const P_FRAME_HURT := 2
 const P_FRAME_WIN := 3
 const P_FRAME_KO := 4
-const TEX_PLAYER_BIMA := "res://player_bima.png"
-const TEX_PLAYER_NIA := "res://player_nia.png"
-const TEX_PLAYER_SARI := "res://player_sari.png"
-# karakter pemain yang bisa dipilih di menu (semua sheet berurutan pose yang sama:
-# standby, menyerang, kena hit, menang, KO — dan semuanya di art menghadap kanan)
+# sheet lama (player_sheet.png / player_bima.png / player_nia.png / player_sari.png)
+# tetap dipertahankan di repo, tidak lagi dipakai CHAR_DEFS
+# karakter pemain yang bisa dipilih di menu. Sheet bubble berurutan pose:
+# standby, menyerang (pistol gelembung), kena hit (di dalam gelembung), menang, KO.
+# Di art pose KO semua karakter pemain arah badannya ke kiri (berbaring ke kiri /
+# pistol menunjuk kiri) — pose itu di-flip agar pemain selalu menghadap kanan;
+# pose lain di art sudah menghadap kanan / hadap depan.
 const CHAR_DEFS: Array[Dictionary] = [
-	{"name": "Cheris", "trait": "", "sheet": TEX_PLAYER_SHEET},
-	{"name": "Tian", "trait": "", "sheet": TEX_PLAYER_BIMA},
-	{"name": "Aruna", "trait": "", "sheet": TEX_PLAYER_NIA},
-	{"name": "Mika", "trait": "", "sheet": TEX_PLAYER_SARI},
+	{"name": "Cheris", "trait": "", "sheet": TEX_PLAYER_CHERIS, "flips": [P_FRAME_KO]},
+	{"name": "Tian", "trait": "", "sheet": TEX_PLAYER_TIAN, "flips": [P_FRAME_KO]},
+	{"name": "Aruna", "trait": "", "sheet": TEX_PLAYER_ARUNA, "flips": [P_FRAME_KO]},
+	{"name": "Mika", "trait": "", "sheet": TEX_PLAYER_MIKA, "flips": [P_FRAME_KO]},
 ]
-const TEX_CPU_SHEET := "res://cpu_sheet.png"
-const TEX_CPU_COMBRO := "res://cpu_combro.png"
-const TEX_CPU_MIGORENG := "res://cpu_migoreng.png"
-# jenjang CPU: menang melawan satu CPU membuka level berikutnya
+const TEX_CPU_POOP := "res://cpu_poop_bubble.png"
+const TEX_CPU_COMBRO := "res://cpu_combro_bubble.png"
+const TEX_CPU_MIGORENG := "res://cpu_migoreng_bubble.png"
+# jenjang CPU: menang melawan satu CPU membuka level berikutnya.
+# Arah hadap di art sheet bubble: standby Poop & Mi Goreng sudah ke kiri, standby
+# Combro ke kanan; pose menyerang ketiganya ke kanan; hurt/win hadap depan;
+# pose KO ketiganya sudah ke kiri. "flips" = pose yang di-flip horizontal di kode
+# agar CPU selalu menghadap kiri (0=standby, 1=menyerang).
 const CPU_DEFS: Array[Dictionary] = [
-	{"name": "Poop Karate", "sheet": TEX_CPU_SHEET, "size": 0.96},
-	{"name": "Combro Punk", "sheet": TEX_CPU_COMBRO, "size": 1.08},
-	{"name": "Mi Goreng Pedas", "sheet": TEX_CPU_MIGORENG, "size": 1.18},
+	{"name": "Poop Karate", "sheet": TEX_CPU_POOP, "size": 0.96, "flips": [1]},
+	{"name": "Combro Punk", "sheet": TEX_CPU_COMBRO, "size": 1.08, "flips": [0, 1]},
+	{"name": "Mi Goreng Pedas", "sheet": TEX_CPU_MIGORENG, "size": 1.18, "flips": [1]},
 ]
 const C_FRAME_STANDBY := 0
 const C_FRAME_ATTACK := 1
@@ -123,6 +132,7 @@ var _spec_busy := false
 # frame sprite pemain (sheet: standby, menyerang, kena hit, menang, KO)
 var _p_frames: Array[Texture2D] = []
 var _p_frame_offsets: Array[float] = []
+var _p_flips: Array[int] = [] # pose pemain yang di-flip horizontal (lihat CHAR_DEFS)
 var _p_scale := 1.0
 var _p_pose := P_FRAME_STANDBY
 # semua karakter yang bisa dipilih; _p_frames/_p_frame_offsets/_p_scale menunjuk karakter aktif
@@ -136,6 +146,7 @@ var _bg_sprite: Sprite2D
 var _c_frames: Array[Texture2D] = []
 var _c_frame_offsets: Array[float] = []
 var _c_frame_scales: Array[float] = []
+var _c_flips: Array[int] = [] # pose CPU yang di-flip horizontal (lihat CPU_DEFS)
 var _c_pose := C_FRAME_STANDBY
 # semua level CPU; _c_frames/_c_frame_offsets/_c_frame_scales menunjuk level aktif
 var _cpu_levels: Array = []
@@ -417,7 +428,9 @@ func _build_all_characters() -> void:
 	_chars.clear()
 	for def_v in CHAR_DEFS:
 		var def: Dictionary = def_v
-		var frames := _slice_sheet(String(def.sheet), 5, 28, true)
+		# clean=false: ring gelembung pose kena hit & gelembung pistol adalah komponen
+		# alpha terpisah dari badan dan HARUS dipertahankan (konsep bubble battle)
+		var frames := _slice_sheet(String(def.sheet), 5, 28, false)
 		var offsets: Array[float] = []
 		var scale := 1.0
 		if not frames.is_empty():
@@ -434,12 +447,14 @@ func _build_all_characters() -> void:
 			for i in range(frames.size()):
 				var crop_h := float(frames[i].get_height())
 				var char_bottom := float(bboxes[i].position.y + bboxes[i].size.y)
+				if i == P_FRAME_HURT:
+					char_bottom = crop_h # dasar gelembung menyentuh tanah; badan melayang di dalamnya
 				var off := -(char_bottom - crop_h * 0.5) * scale
 				if i == P_FRAME_WIN:
 					off -= 12.0 # pose menang sedang melonjak: kaki terangkat dari tanah
 				offsets.append(off)
 		_chars.append({"name": String(def.name), "trait": String(def.trait),
-			"frames": frames, "offsets": offsets, "scale": scale})
+			"frames": frames, "offsets": offsets, "scale": scale, "flips": def.get("flips", [])})
 	_apply_character(_char_idx)
 
 
@@ -453,6 +468,8 @@ func _apply_character(idx: int) -> void:
 	var of: Array = c.offsets
 	_p_frame_offsets.assign(of)
 	_p_scale = float(c.scale)
+	var pfl: Array = c.get("flips", [])
+	_p_flips.assign(pfl)
 	_set_player_pose(P_FRAME_STANDBY)
 	if is_instance_valid(_player_name_label):
 		_player_name_label.text = String(c.name).to_upper()
@@ -469,6 +486,7 @@ func _set_player_pose(idx: int) -> void:
 		return
 	_p_pose = idx
 	_p_sprite.texture = _p_frames[idx]
+	_p_sprite.flip_h = idx in _p_flips # pose KO di art menghadap kiri -> di-flip (lihat CHAR_DEFS)
 	_p_sprite.scale = Vector2(_p_scale * TURN_SQUASH, _p_scale)
 	_p_sprite.position = Vector2(0, _p_frame_offsets[idx])
 
@@ -534,7 +552,8 @@ func _build_all_cpu_levels() -> void:
 	_cpu_levels.clear()
 	for def_v in CPU_DEFS:
 		var def: Dictionary = def_v
-		var frames := _slice_sheet(String(def.sheet), 5, 28, true)
+		# clean=false agar gelembung di pose hit/serangan tidak terbuang (lihat _build_all_characters)
+		var frames := _slice_sheet(String(def.sheet), 5, 28, false)
 		var offsets: Array[float] = []
 		var scales: Array[float] = []
 		if not frames.is_empty():
@@ -552,11 +571,13 @@ func _build_all_cpu_levels() -> void:
 				scales.append(sc)
 				var crop_h := float(frames[i].get_height())
 				var char_bottom := float(bboxes[i].position.y + bboxes[i].size.y)
+				if i == C_FRAME_HURT:
+					char_bottom = crop_h # dasar gelembung menyentuh tanah; badan melayang di dalamnya
 				var off := -(char_bottom - crop_h * 0.5) * sc
 				if i == C_FRAME_WIN:
 					off -= 12.0 # pose menang sedang melonjak: kaki terangkat dari tanah
 				offsets.append(off)
-		_cpu_levels.append({"name": String(def.name), "frames": frames, "offsets": offsets, "scales": scales})
+		_cpu_levels.append({"name": String(def.name), "frames": frames, "offsets": offsets, "scales": scales, "flips": def.get("flips", [])})
 	_apply_cpu_level(_cpu_level_idx)
 
 
@@ -571,6 +592,8 @@ func _apply_cpu_level(idx: int) -> void:
 	_c_frame_offsets.assign(of)
 	var scs: Array = lv.scales
 	_c_frame_scales.assign(scs)
+	var cfl: Array = lv.get("flips", [])
+	_c_flips.assign(cfl)
 	_set_cpu_pose(C_FRAME_STANDBY)
 	if is_instance_valid(_cpu_name_label):
 		_cpu_name_label.text = "LV.%d %s" % [idx + 1, String(lv.name).to_upper()]
@@ -581,10 +604,10 @@ func _set_cpu_pose(idx: int) -> void:
 		return
 	_c_pose = idx
 	_c_sprite.texture = _c_frames[idx]
-	# Di art sheet-nya, pose standby/hurt/menang/KO sudah menghadap kiri (ke pemain),
-	# HANYA pose menyerang yang memukul ke kanan — jadi hanya pose itu yang di-flip
-	# agar pukulannya mengarah kiri ke pemain.
-	_c_sprite.flip_h = idx == C_FRAME_ATTACK
+	# Pose yang di art menghadap kanan di-flip (lihat "flips" di CPU_DEFS) supaya
+	# CPU selalu menghadap kiri ke pemain di semua animasi — tidak tiba-tiba
+	# terbalik saat berganti pose.
+	_c_sprite.flip_h = idx in _c_flips
 	var sc: float = _c_frame_scales[idx]
 	_c_sprite.scale = Vector2(sc * TURN_SQUASH, sc)
 	_c_sprite.position = Vector2(0, _c_frame_offsets[idx])
@@ -2477,18 +2500,44 @@ func _run_autotest() -> void:
 
 	# cek level CPU 2 & 3 (pose standby + menyerang untuk verifikasi arah pukulan)
 	print("[AUTOTEST] cpu levels=", _cpu_levels.size())
-	for lv in [1, 2]:
+	for lv in [0, 1, 2]:
 		_apply_cpu_level(lv)
 		print("[AUTOTEST] boss level=", lv + 1, " nama=", String((_cpu_levels[lv] as Dictionary).name),
 			" frames=", _c_frames.size(), " scale0=", _c_frame_scales[0], " frame0=", _c_frames[0].get_size(),
-			" label=", _cpu_name_label.text)
+			" label=", _cpu_name_label.text, " flips=", _c_flips)
 		if want_shot:
 			await _wait(0.35)
 			_save_shot("shot_boss%d.png" % (lv + 1))
 			_set_cpu_pose(C_FRAME_ATTACK)
 			await _wait(0.35)
 			_save_shot("shot_boss%d_atk.png" % (lv + 1))
+			await _wait(0.3)
+			_set_cpu_pose(C_FRAME_HURT)
+			await _wait(0.3)
+			_save_shot("shot_boss%d_hurt.png" % (lv + 1))
+			_set_cpu_pose(C_FRAME_WIN)
+			await _wait(0.3)
+			_save_shot("shot_boss%d_win.png" % (lv + 1))
+			_set_cpu_pose(C_FRAME_KO)
+			await _wait(0.3)
+			_save_shot("shot_boss%d_ko.png" % (lv + 1))
 	_apply_cpu_level(1) # duel autotest memakai Combro Punk agar terverifikasi di arena + intro VS
+
+	# cek pose semua karakter pemain untuk verifikasi arah hadap & flip KO
+	for ci in range(CHAR_DEFS.size()):
+		_apply_character(ci)
+		print("[AUTOTEST] char=", ci, " nama=", String((_chars[ci] as Dictionary).name),
+			" flips=", (_chars[ci] as Dictionary).get("flips", []))
+		if want_shot:
+			await _wait(0.3)
+			_save_shot("shot_char%d_idle.png" % ci)
+			_set_player_pose(P_FRAME_ATTACK)
+			await _wait(0.3)
+			_save_shot("shot_char%d_atk.png" % ci)
+			_set_player_pose(P_FRAME_KO)
+			await _wait(0.3)
+			_save_shot("shot_char%d_ko.png" % ci)
+	_apply_character(2)
 
 	_start_match()
 	if want_shot:
