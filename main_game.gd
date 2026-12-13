@@ -212,7 +212,8 @@ var _music_player: AudioStreamPlayer
 var _sfx_click: AudioStreamWAV
 var _sfx_correct: AudioStreamWAV
 var _sfx_wrong: AudioStreamWAV
-var _sfx_punch: AudioStreamWAV
+var _sfx_shoot: AudioStreamWAV
+var _sfx_splash: AudioStreamWAV
 var _sfx_tick: AudioStreamWAV
 var _sfx_win: AudioStreamWAV
 var _sfx_lose: AudioStreamWAV
@@ -456,9 +457,9 @@ func _build_all_characters() -> void:
 	_chars.clear()
 	for def_v in CHAR_DEFS:
 		var def: Dictionary = def_v
-		# clean=false: ring gelembung pose kena hit & gelembung pistol adalah komponen
-		# alpha terpisah dari badan dan HARUS dipertahankan (konsep bubble battle)
-		var frames := _slice_sheet(String(def.sheet), 5, 28, false)
+		# clean=true + keep_enclosing: potongan pose tetangga dibuang; hanya ring
+		# gelembung pose kena hit (komponen yang membungkus badan) dipertahankan
+		var frames := _slice_sheet(String(def.sheet), 5, 28, true, true)
 		var offsets: Array[float] = []
 		var scale := 1.0
 		if not frames.is_empty():
@@ -580,8 +581,8 @@ func _build_all_cpu_levels() -> void:
 	_cpu_levels.clear()
 	for def_v in CPU_DEFS:
 		var def: Dictionary = def_v
-		# clean=false agar gelembung di pose hit/serangan tidak terbuang (lihat _build_all_characters)
-		var frames := _slice_sheet(String(def.sheet), 5, 28, false)
+		# clean=true + keep_enclosing seperti _build_all_characters (ring gelembung dipertahankan)
+		var frames := _slice_sheet(String(def.sheet), 5, 28, true, true)
 		var offsets: Array[float] = []
 		var scales: Array[float] = []
 		if not frames.is_empty():
@@ -671,7 +672,7 @@ func _build_spectator() -> void:
 	_set_spectator_pose(SPEC_WAIT, true)
 
 
-func _slice_sheet(path: String, expected := 3, min_gap := 48, clean := false) -> Array[Texture2D]:
+func _slice_sheet(path: String, expected := 3, min_gap := 48, clean := false, keep_enclosing := false) -> Array[Texture2D]:
 	# memotong sprite sheet jadi per pose berdasarkan kolom transparan di gambar
 	var result: Array[Texture2D] = []
 	var tex := load(path) as Texture2D
@@ -740,7 +741,7 @@ func _slice_sheet(path: String, expected := 3, min_gap := 48, clean := false) ->
 		if used.size.x > 0 and used.size.y > 0:
 			var frame_img := region.get_region(used)
 			if clean:
-				_keep_largest_component(frame_img)
+				_keep_largest_component(frame_img, keep_enclosing)
 			result.append(ImageTexture.create_from_image(frame_img))
 	return result
 
@@ -748,7 +749,9 @@ func _slice_sheet(path: String, expected := 3, min_gap := 48, clean := false) ->
 # Membuang semua piksel yang bukan bagian badan karakter utama (komponen alpha terbesar
 # pada grid langkah 2, konektivitas 8 arah): potongan pose tetangga dan efek yang
 # terpisah dari badan ikut terbuang; badan yang menempel utuh dipertahankan.
-func _keep_largest_component(img: Image) -> void:
+# keep_enclosing: komponen terpisah yang BBOX-nya membungkus badan (ring gelembung
+# pada pose kena hit) ikut dipertahankan.
+func _keep_largest_component(img: Image, keep_enclosing := false) -> void:
 	if img == null:
 		return
 	var step := 2
@@ -756,7 +759,8 @@ func _keep_largest_component(img: Image) -> void:
 	var gh := maxi(img.get_height() / step, 1)
 	var seen := PackedByteArray()
 	seen.resize(gw * gh)
-	var best_cells: Array[int] = []
+	var comps: Array = [] # tiap komponen alpha: {"cells": [...], "bbox": Rect2i}
+	var best_i := -1
 	var best_count := 0
 	var stack: Array[Vector2i] = []
 	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
@@ -772,8 +776,16 @@ func _keep_largest_component(img: Image) -> void:
 			stack.clear()
 			stack.append(Vector2i(gx, gy))
 			var cells: Array[int] = [idx]
+			var minx := gx
+			var maxx := gx
+			var miny := gy
+			var maxy := gy
 			while not stack.is_empty():
 				var c: Vector2i = stack.pop_back()
+				minx = mini(minx, c.x)
+				maxx = maxi(maxx, c.x)
+				miny = mini(miny, c.y)
+				maxy = maxi(maxy, c.y)
 				for d in dirs:
 					var n: Vector2i = c + d
 					if n.x < 0 or n.y < 0 or n.x >= gw or n.y >= gh:
@@ -785,15 +797,26 @@ func _keep_largest_component(img: Image) -> void:
 					if img.get_pixel(n.x * step, n.y * step).a > 0.04:
 						stack.append(n)
 						cells.append(ni)
+			comps.append({"cells": cells, "bbox": Rect2i(minx, miny, maxx - minx + 1, maxy - miny + 1)})
 			if cells.size() > best_count:
 				best_count = cells.size()
-				best_cells = cells
-	if best_cells.is_empty():
+				best_i = comps.size() - 1
+	if best_i < 0:
 		return
 	var keep := PackedByteArray()
 	keep.resize(gw * gh)
-	for ci in best_cells:
+	for ci in comps[best_i].cells:
 		keep[ci] = 1
+	if keep_enclosing:
+		var best_bbox: Rect2i = comps[best_i].bbox
+		for j in range(comps.size()):
+			if j == best_i:
+				continue
+			var bb: Rect2i = comps[j].bbox
+			if bb.position.x <= best_bbox.position.x and bb.position.y <= best_bbox.position.y \
+				and bb.end.x >= best_bbox.end.x and bb.end.y >= best_bbox.end.y:
+				for ci in comps[j].cells:
+					keep[ci] = 1
 	# dilasi 1 sel agar tepi anti-aliasing badan tidak ikut terpotong kasar
 	var dil := PackedByteArray(keep)
 	for gy in range(gh):
@@ -2080,6 +2103,7 @@ func _play_attack(attacker_is_player: bool, damage: int, critical: bool) -> void
 		var mfade := create_tween()
 		mfade.tween_property(muzzle, "modulate:a", 0.0, 0.16)
 		mfade.tween_callback(muzzle.queue_free)
+	_play_sfx(_sfx_shoot) # suara tembakan gelembung
 	var proj := Sprite2D.new()
 	proj.texture = _bubble_frames[0]
 	proj.flip_h = dir < 0.0 # art gelembung terbang menuju kanan; tembakan CPU ke kiri
@@ -2106,11 +2130,11 @@ func _play_attack(attacker_is_player: bool, damage: int, critical: bool) -> void
 		proj.queue_free()
 		return
 
-	# --- momen kena!
-	_play_sfx(_sfx_punch)
-	_shake(0.22, 7.0 if not critical else 11.0)
-	# hit_pos sudah ditentukan di blok menembak: titik dada lawan tempat gelembung pecah
-	_spawn_starburst(hit_pos, critical)
+	# --- momen kena: gelembung pecah di badan lawan ---
+	_play_sfx(_sfx_splash)
+	_shake(0.18, 4.0 if not critical else 7.0)
+	# hit_pos sudah ditentukan di blok menembak: titik dada lawan tempat gelembung pecah.
+	# Efek kena memakai frame retak/splash proyektil — starburst tidak dipakai lagi.
 	_spawn_damage_text(def_root.position + Vector2(-dir * 30.0, -FIGHTER_HEIGHT - 6.0), damage, critical, attacker_is_player)
 	if attacker_is_player:
 		_set_spectator_pose(SPEC_HAPPY)
@@ -2390,7 +2414,8 @@ func _build_audio() -> void:
 	_sfx_click = _seq_wav([620.0], 0.07, 0.35)
 	_sfx_correct = _seq_wav([659.0, 784.0, 988.0], 0.085, 0.5)
 	_sfx_wrong = _wrong_wav()
-	_sfx_punch = _punch_wav()
+	_sfx_shoot = _bubble_shoot_wav()
+	_sfx_splash = _bubble_pop_wav()
 	_sfx_tick = _seq_wav([950.0], 0.05, 0.25)
 	_sfx_win = _seq_wav([523.0, 659.0, 784.0, 1047.0, 1319.0], 0.12, 0.5)
 	_sfx_lose = _seq_wav([440.0, 392.0, 330.0, 262.0], 0.19, 0.45)
@@ -2470,18 +2495,39 @@ func _wrong_wav() -> AudioStreamWAV:
 	return _wav(samples, rate)
 
 
-func _punch_wav() -> AudioStreamWAV:
+func _bubble_shoot_wav() -> AudioStreamWAV:
+	# "pew" pistol gelembung: sweep naik cepat dengan harmonik ringan
 	var rate := 22050
-	var dur := 0.17
+	var dur := 0.18
 	var total := int(rate * dur)
 	var samples := PackedFloat32Array()
 	samples.resize(total)
 	var phase := 0.0
 	for i in range(total):
 		var t := float(i) / float(rate)
-		var f := lerpf(175.0, 52.0, t / dur)
+		var f := lerpf(480.0, 1350.0, t / dur)
 		phase += TAU * f / float(rate)
-		samples[i] = (sin(phase) * 0.75 + randf_range(-1.0, 1.0) * 0.5) * exp(-t * 24.0)
+		var env := exp(-t * 11.0) * 0.5
+		samples[i] = (sin(phase) + 0.25 * sin(phase * 2.0)) * env
+	return _wav(samples, rate)
+
+
+func _bubble_pop_wav() -> AudioStreamWAV:
+	# gelembung pecah: "bloop" turun + cipratan noise lembut + letupan awal kecil
+	var rate := 22050
+	var dur := 0.22
+	var total := int(rate * dur)
+	var samples := PackedFloat32Array()
+	samples.resize(total)
+	var phase := 0.0
+	var lp := 0.0
+	for i in range(total):
+		var t := float(i) / float(rate)
+		var f := lerpf(720.0, 190.0, t / dur)
+		phase += TAU * f / float(rate)
+		lp += 0.18 * (randf_range(-1.0, 1.0) - lp)
+		var env := exp(-t * 9.0)
+		samples[i] = (sin(phase) * 0.55 + lp * 0.6) * env + sin(TAU * 880.0 * t) * exp(-t * 85.0) * 0.4
 	return _wav(samples, rate)
 
 
