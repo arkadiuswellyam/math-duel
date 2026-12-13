@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CpuLevelDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/cpu_level_def.gd" id="1_cpu"]
+
+[resource]
+script = ExtResource("1_cpu")
+display_name = "Combro Punk"
+sheet_path = "res://cpu_combro_bubble.png"
+size_factor = 1.08
+flips = PackedInt32Array(0, 1)

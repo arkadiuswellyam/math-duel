@@ -1,89 +1,112 @@
 # Math Duel
 
-Game duel matematika 1 lawan 1 untuk anak: jawab soal secepat mungkin,
-tembakkan gelembung ke lawan, dan kalahkan CPU dalam 3 level bos.
+A 1v1 math duel game for kids. Answer questions fast to shoot bubbles at
+your opponent, and climb a ladder of 3 CPU boss levels to become champion.
 
-Dibuat dengan **Godot Engine 4.7** (GDScript). Seluruh UI dibangun dari kode
-di satu file utama, `main_game.gd`, supaya scene tetap sederhana.
+Built with **Godot Engine 4.7** (GDScript).
 
-## Cara Bermain
+## How to Play
 
-- Soal muncul dengan 4 pilihan jawaban — klik/tap jawabanmu, atau tekan tombol **1–4**.
-- Jawaban benar = menembak lawan. Jawaban cepat memberi damage bonus, dan
-  combo kelipatan 3 memberi serangan critical.
-- Jawaban salah atau waktu habis = lawan menembakmu dan HP-mu berkurang 1.
-- Menangkan semua level CPU untuk jadi juara. Kalah? Coba lagi dari level yang sama.
-- Tombol **JEDA** (atau `Esc` / `P`) untuk jeda kapan saja.
+- A question appears with 4 answer choices. Click or tap an answer, or press
+  keys **1 to 4**.
+- Correct answer: your character shoots the opponent. Fast answers deal
+  bonus damage, and every third combo hit lands a critical attack.
+- Wrong answer or time runs out: the CPU shoots you and you lose 1 HP.
+- Win all CPU levels to become champion. Lose, and you retry the same level.
+- Press the **pause button** (or `Esc` / `P`) to pause at any time.
 
-## Fitur
+## Features
 
-- **4 karakter pemain** yang bisa dipilih: Cheris, Tian, Aruna, dan Mika —
-  masing-masing dengan sprite sheet 5 pose bubble battle (standby, menyerang,
-  kena hit di dalam gelembung, menang, KO) dan arah hadap konsisten
-  (pemain selalu menghadap kanan).
-- **3 level CPU berjenjang:** Poop Karate → Combro Punk → Mi Goreng Pedas.
-  Menang satu level membuka level berikutnya.
-- **5 tingkat kesulitan:** Pemula, Mudah, Sedang, Sulit, dan Custom
-  (pilih sendiri operator + dan − × ÷ serta jumlah digit).
-- **Pertarungan gelembung:** serangan bukan lagi pukulan fisik — karakter
-  menembakkan gelembung yang terbang, menabrak, lalu pecah menjadi splash.
-  Lawan yang kena serangan terperangkap di dalam gelembung.
-- Efek suara synth (tembakan gelembung, ledakan gelembung, benar/salah, menang/kalah)
-  dan musik latar, semuanya di-generate dari kode.
-- Pengaturan tersimpan otomatis: kesulitan, karakter terpilih, musik, SFX, volume.
-- Layar fullscreen penuh di semua perangkat (landscape 1280×720).
+- **4 playable characters**, each with a 5-pose bubble battle sprite sheet
+  (standby, attack, hurt inside a bubble, win, KO) and consistent facing.
+- **3 CPU boss levels** in a ladder. Winning opens the next level.
+- **5 difficulty levels**: Beginner, Easy, Medium, Hard, and Custom
+  (choose your own operators and digit count).
+- **Bubble combat**: attacks are fired bubbles that fly, hit, crack, and
+  splash. A hit opponent is trapped inside a bubble.
+- Procedural synth sound effects and background music, generated in code.
+- Settings saved automatically: difficulty, character, music, SFX, volume.
+- Fullscreen presentation on any screen (landscape, 1280 x 720 design size).
 
-## Teknologi
+## Tech Stack
 
-- Godot Engine 4.7, GDScript, single-file game logic (`main_game.gd`)
-- Resolusi desain 1280×720 landscape, stretch mode `canvas_items`
-- Android (arm64) dan iOS (Xcode project hasil export)
+- Godot Engine 4.7, GDScript
+- Design resolution 1280 x 720 landscape, stretch mode `canvas_items`,
+  aspect `keep_height`
+- Android (arm64) and iOS (Xcode project from export)
 
-## Menjalankan di Editor
+## Architecture
+
+The project uses a modular structure instead of one large script:
+
+- `main_game.gd` is the composition root. It creates the screens, connects
+  their signals, and routes navigation between them.
+- `autoloads/` holds global services: `GameSettings` (persistent settings)
+  and `AudioManager` (synthesized SFX and music).
+- `data/` holds data-driven definitions as Godot Resources
+  (`CharacterDef`, `CpuLevelDef`) with `.tres` instances plus catalogs.
+- `systems/` holds reusable game systems: `Fighter` (pose handling and idle
+  motion), `Spectator`, `BattleEffects`, `SpriteSlicer` (sheet cutting),
+  and `QuestionGenerator` (pure question logic).
+- `scenes/` holds one script per screen: splash, main menu, character
+  select, settings, help, duel, pause, and game over. Screens communicate
+  with signals only.
+- `ui/` holds `UiTheme`, the shared widget factory (buttons, labels, panels).
+
+A hidden autotest drives the full game flow for smoke testing. Run the game
+with `--autotest`, and add `--screenshot` to also capture `shot_*.png`
+frames for visual checks.
+
+## Running in the Editor
 
 1. Install [Godot 4.7](https://godotengine.org/download/).
-2. Clone repo ini, lalu buka `project.godot` di Godot Editor.
-3. Tekan **Run** (F5).
+2. Clone this repo and open `project.godot` in the Godot editor.
+3. Press **Run** (F5).
 
-> Setelah menambahkan aset gambar baru, import dulu lewat editor
-> (atau `Godot --headless --editor --path . --quit`) agar `.import`-nya ter-generate.
+> After adding new image assets, import them in the editor first (or run
+> `Godot --headless --editor --path . --quit`) so their `.import` files are
+> generated.
 
 ## Build
 
-Preset export ada di `export_presets.cfg` (Android & iOS).
+Export presets live in `export_presets.cfg` (Android and iOS).
 
-**Android** — butuh Android SDK terpasang & debug keystore:
+**Android**, requires the Android SDK and a debug keystore:
 
 ```bash
 Godot --headless --path . --export-debug "Android" MathDuel.apk
 ```
 
-**iOS** — export menghasilkan proyek Xcode (`.xcodeproj` + `.pck`):
+**iOS**, the export produces an Xcode project (`.xcodeproj` plus `.pck`):
 
 ```bash
 Godot --headless --path . --export-debug "iOS" MathDuel-iOS
 ```
 
-File `.ipa` memerlukan signing lewat Xcode: di tab **Signing & Capabilities**
-pilih team kamu (Personal Team untuk Apple ID gratis, atau Apple Developer
-Program berbayar untuk distribusi), lalu build dari Xcode.
+An `.ipa` file requires signing in Xcode: open the **Signing & Capabilities**
+tab, pick your team (Personal Team for a free Apple ID, or the paid Apple
+Developer Program for distribution), and build from Xcode.
 
-## Struktur Proyek
+## Project Structure
 
-| File | Isi |
-|---|---|
-| `main_game.gd` | Seluruh logika game & UI (dibangun dari kode) |
-| `main_game.tscn` | Scene utama minimal |
-| `player_*_bubble.png` | Sprite sheet 4 karakter pemain (5 pose) |
-| `cpu_*_bubble.png` | Sprite sheet 3 level CPU (5 pose) |
-| `bubble_projectile.png` | Sprite proyektil gelembung (terbang → splash) |
-| `background_tk.jpg`, `splash_tk.png`, `icon_tk.png` | Background, splash screen, ikon |
-| `spectator.png` | Sprite guru penonton |
-| `export_presets.cfg` | Preset export Android & iOS |
+| Path | Contents |
+| --- | --- |
+| `main_game.tscn` | Minimal root scene |
+| `main_game.gd` | Composition root: screen wiring and navigation |
+| `autoloads/` | `GameSettings`, `AudioManager` |
+| `data/` | Character and CPU level definitions (`.tres`) and catalogs |
+| `systems/` | Fighter, Spectator, BattleEffects, SpriteSlicer, QuestionGenerator |
+| `scenes/` | One script per screen, UI built from code |
+| `ui/` | Shared widget factory |
+| `*_bubble.png` | Fighter sprite sheets (5 poses each) |
+| `bubble_projectile.png` | Bubble projectile frames (fly to splash) |
+| `background_tk.jpg`, `splash_tk.png`, `icon_tk.png` | Background, splash, icon |
+| `spectator.png` | Teacher spectator sprite (3 poses) |
+| `export_presets.cfg` | Android and iOS export presets |
 
-> File sprite lama (`player_sheet.png`, `player_bima.png`, `cpu_sheet.png`, dst.)
-> tetap disimpan di repo sebagai arsip dan tidak lagi dipakai game.
+> Older sprite sheets are kept in the repo as an archive and are no longer
+> used by the game.
 
-## Lisensi
+## License
 
-Belum ditentukan — hak cipta tetap pada pemilik repo.
+Not decided yet. Copyright remains with the repository owner.
