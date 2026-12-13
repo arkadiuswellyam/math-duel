@@ -18,6 +18,11 @@ boot_splash/image="res://splash_tk.png"
 config/icon="res://icon_tk.png"
 boot_splash/minimum_display_time=1.0
 
+[autoload]
+
+GameSettings="*res://autoloads/game_settings.gd"
+AudioManager="*res://autoloads/audio_manager.gd"
+
 [display]
 
 window/size/viewport_width=1280
