@@ -33,6 +33,11 @@ func _ready() -> void:
 	var sink := _Sink.new()
 	sink.write_fn = Callable(self, "_append_file")
 	OS.add_logger(sink)
+	# Start each session with a fresh log file: keeps only the latest run,
+	# which is the one needed when tracing a crash report.
+	var fresh := FileAccess.open(LOG_PATH, FileAccess.WRITE)
+	if fresh:
+		fresh.close()
 	log_line("=== Math Duel boot ===")
 	var gpu := OS.get_video_adapter_driver_info()
 	log_line("engine=%s | os=%s %s | display=%s | renderer=%s | gpu=%s | data_dir=%s" % [
