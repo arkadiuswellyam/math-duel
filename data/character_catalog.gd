@@ -8,6 +8,7 @@ const _DEFS: Array = [
 	preload("res://data/characters/aruna.tres"),
 	preload("res://data/characters/mika.tres"),
 	preload("res://data/characters/kinseey.tres"),
+	preload("res://data/characters/mima.tres"),
 ]
 
 

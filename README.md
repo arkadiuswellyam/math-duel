@@ -17,7 +17,7 @@ Built with **Godot Engine 4.7** (GDScript).
 
 ## Features
 
-- **5 playable characters**, each with a 5-pose bubble battle sprite sheet
+- **6 playable characters**, each with a 5-pose bubble battle sprite sheet
   (standby, attack, hurt inside a bubble, win, KO) and consistent facing.
 - **3 CPU boss levels** in a ladder. Winning opens the next level.
 - **5 difficulty levels**: Beginner, Easy, Medium, Hard, and Custom
