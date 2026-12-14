@@ -25,7 +25,7 @@ func _ready() -> void:
 
 	_row = HBoxContainer.new()
 	_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_row.add_theme_constant_override("separation", 18)
+	_row.add_theme_constant_override("separation", 12)
 	vbox.add_child(_row)
 
 	var brow := HBoxContainer.new()
@@ -49,15 +49,22 @@ func setup(defs: Array[CharacterDef], thumbnails: Array[Texture2D], selected_idx
 	for child in _row.get_children():
 		child.queue_free()
 	_card_panels.clear()
+	# Fit the row inside the 1280-wide design width: the panel insets total
+	# 80px (stylebox 16 + margin 24 per side), so keep the row within a
+	# 1160px budget and shrink cards as the roster grows.
+	var count := maxi(defs.size(), 1)
+	var sep := 12
+	_row.add_theme_constant_override("separation", sep)
+	var card_w := minf(200.0, (1160.0 - float(sep * (count - 1))) / float(count))
 	for i in range(defs.size()):
 		var def := defs[i]
 		var card := PanelContainer.new()
-		card.custom_minimum_size = Vector2(200, 300)
+		card.custom_minimum_size = Vector2(card_w, 300)
 		var cv := VBoxContainer.new()
 		cv.add_theme_constant_override("separation", 4)
 		card.add_child(cv)
 		var tex := TextureRect.new()
-		tex.custom_minimum_size = Vector2(175, 200)
+		tex.custom_minimum_size = Vector2(card_w - 32.0, 200)
 		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		if i < thumbnails.size():
