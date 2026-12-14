@@ -14,8 +14,8 @@ config/name="MathDuel"
 run/main_scene="uid://by6xb1kc5qxax"
 config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/bg_color=Color(0.34, 0.71, 0.93, 1)
-boot_splash/image="res://splash_tk.png"
-config/icon="res://icon_tk.png"
+boot_splash/image="res://assets/splash_tk.png"
+config/icon="res://assets/icon_tk.png"
 boot_splash/minimum_display_time=1.0
 
 [autoload]

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqkkkktvua323"
-path="res://.godot/imported/cpu_combro.png-b34dd4970b95109f1400e50111d28d73.ctex"
+uid="uid://c2i7am07thqbn"
+path="res://.godot/imported/icon_tk.png-5d7b67fc43535a18394bb96a937a3ab9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://cpu_combro.png"
-dest_files=["res://.godot/imported/cpu_combro.png-b34dd4970b95109f1400e50111d28d73.ctex"]
+source_file="res://assets/icon_tk.png"
+dest_files=["res://.godot/imported/icon_tk.png-5d7b67fc43535a18394bb96a937a3ab9.ctex"]
 
 [params]
 

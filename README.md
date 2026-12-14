@@ -98,14 +98,13 @@ Developer Program for distribution), and build from Xcode.
 | `systems/` | Fighter, Spectator, BattleEffects, SpriteSlicer, QuestionGenerator |
 | `scenes/` | One script per screen, UI built from code |
 | `ui/` | Shared widget factory |
-| `*_bubble.png` | Fighter sprite sheets (5 poses each) |
-| `bubble_projectile.png` | Bubble projectile frames (fly to splash) |
-| `background_tk.jpg`, `splash_tk.png`, `icon_tk.png` | Background, splash, icon |
-| `spectator.png` | Teacher spectator sprite (3 poses) |
+| `assets/*_bubble.png` | Fighter sprite sheets (5 poses each) |
+| `assets/bubble_projectile.png` | Bubble projectile frames (fly to splash) |
+| `assets/background_tk.jpg`, `assets/splash_tk.png`, `assets/icon_tk.png` | Background, splash, icon |
+| `assets/spectator.png` | Teacher spectator sprite (3 poses) |
 | `export_presets.cfg` | Android and iOS export presets |
 
-> Older sprite sheets are kept in the repo as an archive and are no longer
-> used by the game.
+> All image assets live in the `assets/` folder.
 
 ## License
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bltccvme60xtn"
-path="res://.godot/imported/player_tian_bubble.png-c428affc1bbf308cf349640ce103bbd4.ctex"
+uid="uid://bpjq7xta70l2s"
+path="res://.godot/imported/cpu_combro_bubble.png-4ae863ec965064dee5143a1284c70c64.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://player_tian_bubble.png"
-dest_files=["res://.godot/imported/player_tian_bubble.png-c428affc1bbf308cf349640ce103bbd4.ctex"]
+source_file="res://assets/cpu_combro_bubble.png"
+dest_files=["res://.godot/imported/cpu_combro_bubble.png-4ae863ec965064dee5143a1284c70c64.ctex"]
 
 [params]
 

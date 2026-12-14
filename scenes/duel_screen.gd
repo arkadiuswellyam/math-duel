@@ -11,9 +11,9 @@ signal match_finished(player_won: bool, is_final_win: bool, level_idx: int, corr
 enum Phase { IDLE, INTRO, QUESTION, ATTACK, GAMEOVER }
 
 const VIEW_SIZE := Vector2(1280, 720)
-const TEX_BACKGROUND := "res://background_tk.jpg"
-const TEX_SPECTATOR := "res://spectator.png"
-const TEX_BUBBLE_PROJECTILE := "res://bubble_projectile.png"
+const TEX_BACKGROUND := "res://assets/background_tk.jpg"
+const TEX_SPECTATOR := "res://assets/spectator.png"
+const TEX_BUBBLE_PROJECTILE := "res://assets/bubble_projectile.png"
 const SPEC_POS := Vector2(640, 406) # on the stairs in front of the school door, behind the arena
 const P_HOME := Vector2(360, 598)
 const C_HOME := Vector2(920, 598)

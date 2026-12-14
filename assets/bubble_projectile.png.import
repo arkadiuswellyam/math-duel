@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bg3he2tv2yjkh"
-path="res://.godot/imported/spectator.png-1fa68e5bdee6f67587e975390709fab4.ctex"
+uid="uid://1p0gslftpikl"
+path="res://.godot/imported/bubble_projectile.png-fa55fb95e3423480bf3af2eb67840ba9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://spectator.png"
-dest_files=["res://.godot/imported/spectator.png-1fa68e5bdee6f67587e975390709fab4.ctex"]
+source_file="res://assets/bubble_projectile.png"
+dest_files=["res://.godot/imported/bubble_projectile.png-fa55fb95e3423480bf3af2eb67840ba9.ctex"]
 
 [params]
 

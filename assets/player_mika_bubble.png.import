@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bqaaljfucahre"
-path="res://.godot/imported/player_bima.png-63f7974924bdbea1cd58b101bb2d570b.ctex"
+uid="uid://vun2xwueg5bt"
+path="res://.godot/imported/player_mika_bubble.png-63dc86a97590c526b9dcca4e2d412a8b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://player_bima.png"
-dest_files=["res://.godot/imported/player_bima.png-63f7974924bdbea1cd58b101bb2d570b.ctex"]
+source_file="res://assets/player_mika_bubble.png"
+dest_files=["res://.godot/imported/player_mika_bubble.png-63dc86a97590c526b9dcca4e2d412a8b.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ba7myuhbg3d05"
-path="res://.godot/imported/cpu_migoreng.png-a36ee7d35e5c0f8380ab7ec6de52c37d.ctex"
+uid="uid://khpl2fbtweie"
+path="res://.godot/imported/player_aruna_bubble.png-04c3cc1918ee49b4969d4bbaf62a7af2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://cpu_migoreng.png"
-dest_files=["res://.godot/imported/cpu_migoreng.png-a36ee7d35e5c0f8380ab7ec6de52c37d.ctex"]
+source_file="res://assets/player_aruna_bubble.png"
+dest_files=["res://.godot/imported/player_aruna_bubble.png-04c3cc1918ee49b4969d4bbaf62a7af2.ctex"]
 
 [params]
 
