@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_cpu")
-display_name = "Combro Punk"
-sheet_path = "res://assets/cpu_combro_bubble.png"
+display_name = "Robot Begadang"
+sheet_path = "res://assets/cpu_robot_bubble.png"
 size_factor = 1.08
-flips = PackedInt32Array(0, 1)
+flips = PackedInt32Array(0, 1, 2)

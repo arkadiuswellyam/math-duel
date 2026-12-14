@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpjq7xta70l2s"
-path="res://.godot/imported/cpu_combro_bubble.png-4ae863ec965064dee5143a1284c70c64.ctex"
+uid="uid://wfi6vuim1bb3"
+path="res://.godot/imported/cpu_robot_bubble.png-4ab67a44a10a8a72bdd8df1341215da8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/cpu_combro_bubble.png"
-dest_files=["res://.godot/imported/cpu_combro_bubble.png-4ae863ec965064dee5143a1284c70c64.ctex"]
+source_file="res://assets/cpu_robot_bubble.png"
+dest_files=["res://.godot/imported/cpu_robot_bubble.png-4ab67a44a10a8a72bdd8df1341215da8.ctex"]
 
 [params]
 

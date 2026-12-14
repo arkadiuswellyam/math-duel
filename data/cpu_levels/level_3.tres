@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_cpu")
-display_name = "Mi Goreng Pedas"
-sheet_path = "res://assets/cpu_migoreng_bubble.png"
+display_name = "Dukun Lendir"
+sheet_path = "res://assets/cpu_lendir_bubble.png"
 size_factor = 1.18
-flips = PackedInt32Array(1)
+flips = PackedInt32Array(0, 1, 2)
