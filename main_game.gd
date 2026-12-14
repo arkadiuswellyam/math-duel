@@ -23,13 +23,16 @@ var _settings_return := "menu"
 var _last_player_won := false
 var _last_is_final_win := false
 var _last_level_idx := 0
+var _first_frame_logged := false
 
 
 func _ready() -> void:
+	CrashLogger.log_line("main _ready start")
 	# Duel stage first (world layer), overlay screens above it on the UI layer.
 	duel = DuelScreen.new()
 	add_child(duel)
 	duel.build_roster(CharacterCatalog.all(), CpuCatalog.all())
+	CrashLogger.log_line("roster built")
 
 	_ui_layer = CanvasLayer.new()
 	_ui_layer.layer = 10
@@ -98,6 +101,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 # ------------------------------------------------------------------ navigation
+func _process(_delta: float) -> void:
+	if not _first_frame_logged:
+		_first_frame_logged = true
+		CrashLogger.log_line("first frame rendered")
+
+
 func hide_all_overlays() -> void:
 	splash_screen.visible = false
 	menu_screen.visible = false

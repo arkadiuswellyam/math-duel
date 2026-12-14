@@ -16,6 +16,7 @@ var _sfx_lose: AudioStreamWAV
 
 
 func _ready() -> void:
+	CrashLogger.log_line("AudioManager _ready start (generating synth sounds)")
 	_sfx_click = _seq_wav([620.0], 0.07, 0.35)
 	_sfx_correct = _seq_wav([659.0, 784.0, 988.0], 0.085, 0.5)
 	_sfx_wrong = _wrong_wav()
@@ -32,6 +33,7 @@ func _ready() -> void:
 	_music_player.volume_db = -16.0
 	_music_player.stream = _music_wav()
 	add_child(_music_player)
+	CrashLogger.log_line("AudioManager _ready end")
 
 
 func play_click() -> void:
