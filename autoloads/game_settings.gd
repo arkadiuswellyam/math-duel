@@ -54,7 +54,8 @@ func load_settings() -> void:
 			bool(cfg.get_value("game", "custom_div", false)),
 		]
 		custom_digits = clampi(int(cfg.get_value("game", "custom_digits", 1)), 1, 3)
-		character_idx = clampi(int(cfg.get_value("game", "character", 0)), 0, 3)
+		var char_count := CharacterCatalog.all().size()
+		character_idx = clampi(int(cfg.get_value("game", "character", 0)), 0, maxi(char_count - 1, 0))
 
 
 func save() -> void:
