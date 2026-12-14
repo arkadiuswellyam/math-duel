@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0ntuvoqn8i0"
-path="res://.godot/imported/player_sari.png-7095aa012caa24ab5e42f5b933f55a21.ctex"
+uid="uid://cc7c0844mxwjb"
+path="res://.godot/imported/player_sera_bubble.png-4e686db7c004abe03f0c7574ad1e01b5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://player_sari.png"
-dest_files=["res://.godot/imported/player_sari.png-7095aa012caa24ab5e42f5b933f55a21.ctex"]
+source_file="res://assets/player_sera_bubble.png"
+dest_files=["res://.godot/imported/player_sera_bubble.png-4e686db7c004abe03f0c7574ad1e01b5.ctex"]
 
 [params]
 

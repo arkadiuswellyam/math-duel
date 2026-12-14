@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6kki6dimd6nv"
-path="res://.godot/imported/cpu_combro_bubble.png-4f89a8dad2fdeff3f4ba7cedfb09d6c9.ctex"
+uid="uid://b3s6iqejsa8hm"
+path="res://.godot/imported/spectator.png-ee10f9981e60dd7c902aa4fb3a52e2b1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://cpu_combro_bubble.png"
-dest_files=["res://.godot/imported/cpu_combro_bubble.png-4f89a8dad2fdeff3f4ba7cedfb09d6c9.ctex"]
+source_file="res://assets/spectator.png"
+dest_files=["res://.godot/imported/spectator.png-ee10f9981e60dd7c902aa4fb3a52e2b1.ctex"]
 
 [params]
 

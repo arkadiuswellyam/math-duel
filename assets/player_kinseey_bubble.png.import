@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dc5omailkmxle"
-path="res://.godot/imported/player_kinseey_bubble.png-8f48fa3fd4ffe8f864df8f5ed4a8e630.ctex"
+uid="uid://d8j0os6kbxfe"
+path="res://.godot/imported/player_kinseey_bubble.png-1c07250bb23aafc8136bfe8fb3549a5a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://player_kinseey_bubble.png"
-dest_files=["res://.godot/imported/player_kinseey_bubble.png-8f48fa3fd4ffe8f864df8f5ed4a8e630.ctex"]
+source_file="res://assets/player_kinseey_bubble.png"
+dest_files=["res://.godot/imported/player_kinseey_bubble.png-1c07250bb23aafc8136bfe8fb3549a5a.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bvow61dmh4sbn"
-path="res://.godot/imported/player_nia.png-46469d23bd95d5c7bb11e3b4293500d1.ctex"
+uid="uid://bptreltkyu307"
+path="res://.godot/imported/cpu_poop_bubble.png-0f2a88745e73f764253da7e0ecbd34c8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://player_nia.png"
-dest_files=["res://.godot/imported/player_nia.png-46469d23bd95d5c7bb11e3b4293500d1.ctex"]
+source_file="res://assets/cpu_poop_bubble.png"
+dest_files=["res://.godot/imported/cpu_poop_bubble.png-0f2a88745e73f764253da7e0ecbd34c8.ctex"]
 
 [params]
 

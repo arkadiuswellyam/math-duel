@@ -6,5 +6,5 @@
 script = ExtResource("1_char")
 display_name = "Aruna"
 subtitle = ""
-sheet_path = "res://player_aruna_bubble.png"
+sheet_path = "res://assets/player_aruna_bubble.png"
 flips = PackedInt32Array(4)
