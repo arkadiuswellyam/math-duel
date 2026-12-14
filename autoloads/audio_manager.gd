@@ -16,6 +16,7 @@ var _sfx_lose: AudioStreamWAV
 
 
 func _ready() -> void:
+	CrashLogger.log_line("AudioManager _ready start (generating synth sounds)")
 	_sfx_click = _seq_wav([620.0], 0.07, 0.35)
 	_sfx_correct = _seq_wav([659.0, 784.0, 988.0], 0.085, 0.5)
 	_sfx_wrong = _wrong_wav()
@@ -32,6 +33,7 @@ func _ready() -> void:
 	_music_player.volume_db = -16.0
 	_music_player.stream = _music_wav()
 	add_child(_music_player)
+	CrashLogger.log_line("AudioManager _ready end")
 
 
 func play_click() -> void:
@@ -74,6 +76,7 @@ func _play_sfx(stream: AudioStreamWAV) -> void:
 			p.stream = stream
 			p.play()
 			return
+	_sfx_pool[0].stop()
 	_sfx_pool[0].stream = stream
 	_sfx_pool[0].play()
 
@@ -170,7 +173,7 @@ func _bubble_pop_wav() -> AudioStreamWAV:
 
 
 func _music_wav() -> AudioStreamWAV:
-	var rate := 22050
+	var rate := 44100 # match the usual Android output rate: no resampling of the looping stream
 	var beat := 0.5 # 16 beats = 8 seconds, loops seamlessly
 	var total := int(rate * beat * 16.0)
 	var melody: Array[int] = [72, 76, 79, 76, 81, 79, 76, 74, 72, 76, 79, 84, 79, 76, 74, 71]
@@ -196,7 +199,7 @@ func _music_wav() -> AudioStreamWAV:
 	var w := _wav(samples, rate)
 	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	w.loop_begin = 0
-	w.loop_end = total
+	w.loop_end = total - 1 # stay one frame short of the exact end: resamplers overread at the boundary
 	return w
 
 

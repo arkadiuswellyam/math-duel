@@ -20,6 +20,7 @@ boot_splash/minimum_display_time=1.0
 
 [autoload]
 
+CrashLogger="*res://autoloads/crash_logger.gd"
 GameSettings="*res://autoloads/game_settings.gd"
 AudioManager="*res://autoloads/audio_manager.gd"
 
@@ -39,4 +40,5 @@ window/handheld/orientation="landscape"
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true

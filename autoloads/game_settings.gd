@@ -25,6 +25,7 @@ var character_idx := 0
 func _ready() -> void:
 	load_settings()
 	apply_volume()
+	CrashLogger.log_line("GameSettings ready (character_idx=%d)" % character_idx)
 
 
 func time_limit() -> float:
