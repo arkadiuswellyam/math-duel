@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_cpu")
-display_name = "Dukun Lendir"
+display_name = "Slime Shaman"
 sheet_path = "res://assets/cpu_lendir_bubble.png"
 size_factor = 1.18
 flips = PackedInt32Array(0, 1, 2)
