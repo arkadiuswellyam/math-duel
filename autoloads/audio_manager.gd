@@ -76,6 +76,7 @@ func _play_sfx(stream: AudioStreamWAV) -> void:
 			p.stream = stream
 			p.play()
 			return
+	_sfx_pool[0].stop()
 	_sfx_pool[0].stream = stream
 	_sfx_pool[0].play()
 
@@ -172,7 +173,7 @@ func _bubble_pop_wav() -> AudioStreamWAV:
 
 
 func _music_wav() -> AudioStreamWAV:
-	var rate := 22050
+	var rate := 44100 # match the usual Android output rate: no resampling of the looping stream
 	var beat := 0.5 # 16 beats = 8 seconds, loops seamlessly
 	var total := int(rate * beat * 16.0)
 	var melody: Array[int] = [72, 76, 79, 76, 81, 79, 76, 74, 72, 76, 79, 84, 79, 76, 74, 71]
@@ -198,7 +199,7 @@ func _music_wav() -> AudioStreamWAV:
 	var w := _wav(samples, rate)
 	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	w.loop_begin = 0
-	w.loop_end = total
+	w.loop_end = total - 1 # stay one frame short of the exact end: resamplers overread at the boundary
 	return w
 
 
