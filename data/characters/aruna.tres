@@ -7,4 +7,4 @@ script = ExtResource("1_char")
 display_name = "Aruna"
 subtitle = ""
 sheet_path = "res://assets/player_aruna_bubble.png"
-flips = PackedInt32Array(4)
+flips = PackedInt32Array()
