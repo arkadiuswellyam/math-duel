@@ -7,7 +7,7 @@ signal changed
 const SAVE_PATH := "user://math_duel_settings.cfg"
 const SAVE_VERSION := 2
 const DIFFICULTY_NAMES: Array[String] = ["Pemula", "Mudah", "Sedang", "Sulit", "Custom"]
-const TIME_OPTIONS: Array[int] = [5, 10, 15, 20]
+const TIME_OPTIONS: Array[int] = [5, 10, 15, 20, 60]
 const HP_OPTIONS: Array[int] = [5, 10, 20]
 const DIFFICULTY_CUSTOM := 4
 

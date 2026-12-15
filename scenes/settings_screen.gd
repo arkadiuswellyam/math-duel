@@ -43,7 +43,7 @@ func _ready() -> void:
 	var time_row := _setting_row(vbox, "Waktu/soal")
 	var time_group := ButtonGroup.new()
 	for i in range(GameSettings.TIME_OPTIONS.size()):
-		var b := UiTheme.make_button("%d detik" % GameSettings.TIME_OPTIONS[i], Color(0.3, 0.45, 0.7), 20, Vector2(130, 44))
+		var b := UiTheme.make_button("%d detik" % GameSettings.TIME_OPTIONS[i], Color(0.3, 0.45, 0.7), 20, Vector2(104, 44))
 		b.toggle_mode = true
 		b.button_group = time_group
 		b.pressed.connect(choose_time.bind(i))
