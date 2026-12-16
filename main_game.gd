@@ -19,11 +19,13 @@ var game_over_screen: GameOverScreen
 var settings_screen: SettingsScreen
 
 var _ui_layer: CanvasLayer
+var _rotate_layer: CanvasLayer
 var _settings_return := "menu"
 var _last_player_won := false
 var _last_is_final_win := false
 var _last_level_idx := 0
 var _first_frame_logged := false
+var _rotate_poll := 0.0
 
 
 func _ready() -> void:
@@ -55,6 +57,7 @@ func _ready() -> void:
 	_ui_layer.add_child(settings_screen) # last child: always on top, also above the pause panel
 
 	_connect_signals()
+	_build_rotate_guard()
 
 	AudioManager.set_music_on(GameSettings.music_on)
 	splash_screen.start()
@@ -89,6 +92,58 @@ func _connect_signals() -> void:
 	duel.match_finished.connect(_on_match_finished)
 
 
+## Web pages and phone browsers can present a portrait window, where the
+## 1280x720 landscape layout would lose its left and right edges. Android
+## is already locked to landscape by the project orientation setting, so
+## this guard exists only on web: it asks the player to rotate the device
+## and blocks input until the canvas is landscape again.
+func _build_rotate_guard() -> void:
+	if not OS.has_feature("web"):
+		return
+	DisplayServer.screen_set_orientation(DisplayServer.SCREEN_LANDSCAPE)
+	_rotate_layer = CanvasLayer.new()
+	_rotate_layer.layer = 100
+	add_child(_rotate_layer)
+
+	var bg := ColorRect.new()
+	bg.color = Color(0.05, 0.06, 0.12, 0.96)
+	UiTheme.full_rect(bg)
+	_rotate_layer.add_child(bg)
+
+	var label := UiTheme.make_label(
+		"PUTAR HP KAMU\n\nMath Duel dimainkan dalam posisi landscape.\nPutar HP ke samping untuk lanjut bermain.",
+		36, UiTheme.WHITE)
+	UiTheme.full_rect(label)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bg.add_child(label)
+
+	get_window().size_changed.connect(_update_rotate_guard)
+	_update_rotate_guard()
+
+
+func _update_rotate_guard() -> void:
+	if _rotate_layer == null:
+		return
+	_rotate_layer.visible = _is_portrait_window()
+
+
+## True when the visible area is portrait. On web the game canvas itself
+## stays landscape (letterboxed), so also check the browser window size
+## through the JavaScript bridge when it is available.
+func _is_portrait_window() -> bool:
+	var win := get_window().size
+	if win.y > win.x:
+		return true
+	if OS.has_feature("web"):
+		var bridge := Engine.get_singleton("JavaScriptBridge")
+		if bridge != null:
+			var iw := int(bridge.call("eval", "window.innerWidth"))
+			var ih := int(bridge.call("eval", "window.innerHeight"))
+			return ih > iw
+	return false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel"):
 		return
@@ -105,6 +160,11 @@ func _process(_delta: float) -> void:
 	if not _first_frame_logged:
 		_first_frame_logged = true
 		CrashLogger.log_line("first frame rendered")
+	if _rotate_layer != null:
+		_rotate_poll += _delta
+		if _rotate_poll >= 0.25:
+			_rotate_poll = 0.0
+			_update_rotate_guard()
 
 
 func hide_all_overlays() -> void:
